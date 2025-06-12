@@ -1,0 +1,71 @@
+package tracker
+
+import (
+	"context"
+
+	"github.com/charmbracelet/bubbles/key"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/huh"
+	"github.com/sakeththota/jobs-cli/tui/notion"
+	"github.com/sakeththota/jobs-cli/tui/utils"
+)
+
+type Model struct {
+	notionClient *notion.Client
+	form         *huh.Form
+	job          *notion.JobApplication
+	err          error
+	submitted    bool
+}
+
+func NewTracker(client *notion.Client) tea.Model {
+	var job notion.JobApplication
+	form := NewJobForm(&job)
+	form.Init()
+	m := Model{
+		form:         form,
+		job:          &job,
+		notionClient: client,
+	}
+
+	return m
+}
+
+func (m Model) Init() tea.Cmd {
+	return nil
+}
+
+func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	var cmd tea.Cmd
+	var cmds []tea.Cmd
+
+	switch msg := msg.(type) {
+	case tea.KeyMsg:
+		switch {
+		case key.Matches(msg, utils.Keymap.Quit):
+			return m, tea.Quit
+		case key.Matches(msg, utils.Keymap.Back):
+			return m, utils.TrackerAbortCmd()
+		}
+	}
+
+	updatedForm, cmd := m.form.Update(msg)
+	m.form = updatedForm.(*huh.Form)
+
+	if !m.submitted && m.form.State == huh.StateCompleted {
+		m.submitted = true
+		err := m.notionClient.CreateJob(context.Background(), m.notionClient.DbId(), *m.job)
+		if err != nil {
+			cmd = utils.TrackingCmd(false)
+		} else {
+			cmd = utils.TrackingCmd(true)
+		}
+	}
+
+	cmds = append(cmds, cmd)
+	return m, tea.Batch(cmds...)
+}
+
+func (m Model) View() string {
+	return m.form.View()
+}
