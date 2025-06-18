@@ -97,7 +97,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			panic("could not perform assertion on tracker model")
 		}
 		m.viewer = viewerModel
-		cmd = newCmd
+		initCmd := m.viewer.Init()
+		cmd = tea.Batch(newCmd, initCmd)
 	case importerView:
 		newImporter, newCmd := m.importer.Update(msg)
 		importerModel, ok := newImporter.(importer.Model)

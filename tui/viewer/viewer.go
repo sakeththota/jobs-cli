@@ -1,6 +1,9 @@
 package viewer
 
 import (
+	"context"
+	"log"
+
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/table"
 	tea "github.com/charmbracelet/bubbletea"
@@ -12,44 +15,79 @@ import (
 type Model struct {
 	notionClient *notion.Client
 	table        table.Model
+	loading      bool
+	err          error
 }
 
+type jobsLoadedMsg []notion.JobApplication
+
 func NewViewer(client *notion.Client) tea.Model {
-	return Model{notionClient: client, table: table.New(
+	// Create empty table with columns, no rows yet.
+	t := table.New(
 		table.WithColumns([]table.Column{
-			{Title: "ID", Width: 4},
-			{Title: "Name", Width: 20},
-			{Title: "Role", Width: 15},
-		}),
-		table.WithRows([]table.Row{
-			{"1", "Alice", "Engineer"},
-			{"2", "Bob", "Designer"},
-			{"3", "Charlie", "PM"},
+			{Title: "Company", Width: 20},
+			{Title: "Position", Width: 20},
+			{Title: "Stage", Width: 15},
+			{Title: "Link", Width: 30},
+			{Title: "Date Applied", Width: 12},
 		}),
 		table.WithFocused(true),
-	)}
+	)
+
+	return Model{
+		notionClient: client,
+		table:        t,
+		loading:      true,
+	}
 }
 
 func (m Model) Init() tea.Cmd {
-	return nil
+	log.Printf("init being called on viewer")
+	return func() tea.Msg {
+		log.Print("running init cmd")
+		jobs := m.notionClient.ReadJobs(context.Background(), m.notionClient.DbId())
+		return jobsLoadedMsg(jobs)
+	}
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	var cmds []tea.Cmd
+
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
 		switch {
 		case key.Matches(msg, utils.Keymap.Quit):
 			return m, tea.Quit
 		case key.Matches(msg, utils.Keymap.Back):
-			cmd = utils.ViewerAbortCmd()
+			return m, utils.ViewerAbortCmd()
 		default:
 			m.table, cmd = m.table.Update(msg)
+			cmds = append(cmds, cmd)
 		}
+
+	case jobsLoadedMsg:
+		m.loading = false
+		jobs := msg
+
+		rows := make([]table.Row, 0, len(jobs))
+		for _, j := range jobs {
+			rows = append(rows, table.Row{
+				j.Company,
+				j.Position,
+				j.Stage,
+				j.Link,
+				j.DateApplied,
+			})
+		}
+
+		m.table.SetRows(rows)
+
+	case error:
+		m.err = msg
+		m.loading = false
 	}
 
-	cmds = append(cmds, cmd)
 	return m, tea.Batch(cmds...)
 }
 
@@ -61,7 +99,15 @@ func (m Model) View() string {
 		Background(lipgloss.Color("4")).
 		Foreground(lipgloss.Color("#FFFFFF")).Render("view all jobs")
 
-	tableView := lipgloss.NewStyle().Padding(0, 1).Render(m.table.View())
+	if m.loading {
+		return lipgloss.JoinVertical(lipgloss.Left, title, "\n Loading jobs...")
+	}
+
+	if m.err != nil {
+		return lipgloss.JoinVertical(lipgloss.Left, title, "\n Error loading jobs: "+m.err.Error())
+	}
+
+	tableView := lipgloss.NewStyle().Padding(0, 3).Render(m.table.View())
 
 	return lipgloss.JoinVertical(lipgloss.Left, title, "", tableView)
 }

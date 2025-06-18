@@ -15,7 +15,6 @@ type Model struct {
 	notionClient *notion.Client
 	form         *huh.Form
 	job          *notion.JobApplication
-	err          error
 	submitted    bool
 }
 
