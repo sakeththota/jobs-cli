@@ -59,10 +59,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case utils.JobTrackingFailMsg:
 		m.tracker = tracker.NewTracker(m.notionClient)
 		m.state = sessionState(0)
+		// status message for error
 	case utils.JobTrackingSuccessMsg:
 		m.tracker = tracker.NewTracker(m.notionClient)
 		m.state = sessionState(0)
+		// status message for success
 	}
+
 	switch m.state {
 	case menuView:
 		newMenu, newCmd := m.menu.Update(msg)

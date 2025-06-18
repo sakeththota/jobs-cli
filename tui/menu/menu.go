@@ -47,7 +47,7 @@ type Model struct {
 
 func NewMenu() tea.Model {
 	menuItems := []list.Item{
-		menuItem("new"), menuItem("view all"), menuItem("import"),
+		menuItem("new job"), menuItem("view all"), menuItem("import"),
 	}
 
 	m := Model{

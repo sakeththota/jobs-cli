@@ -6,6 +6,7 @@ import (
 	"github.com/charmbracelet/bubbles/key"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/huh"
+	"github.com/charmbracelet/lipgloss"
 	"github.com/sakeththota/jobs-cli/tui/notion"
 	"github.com/sakeththota/jobs-cli/tui/utils"
 )
@@ -67,5 +68,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) View() string {
-	return m.form.View()
+	title := lipgloss.NewStyle().
+		Margin(0, 0, 0, 2).
+		Padding(0, 1).
+		Bold(true).
+		Foreground(lipgloss.Color("5")).Render("track new job")
+
+	formView := lipgloss.NewStyle().Padding(0, 1).Render(m.form.View())
+
+	return lipgloss.JoinVertical(lipgloss.Left, title, "", formView)
 }

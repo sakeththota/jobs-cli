@@ -2,21 +2,24 @@ package tracker
 
 import (
 	"github.com/charmbracelet/huh"
+	"github.com/charmbracelet/lipgloss"
 	"github.com/sakeththota/jobs-cli/tui/notion"
 )
 
 func NewJobForm(job *notion.JobApplication) *huh.Form {
-	return huh.NewForm(
+	theme := huh.ThemeBase()
+	theme.Focused.TextInput.Prompt = lipgloss.NewStyle().SetString("➜ ").Foreground(lipgloss.Color("10")).Bold(true)
+	theme.Blurred.TextInput.Prompt = lipgloss.NewStyle().SetString("➜ ").Foreground(lipgloss.Color("8"))
+	form := huh.NewForm(
 		huh.NewGroup(
 			huh.NewInput().
-				Title("Job Title").
+				Placeholder("Job Title").
 				Value(&job.Position),
 			huh.NewInput().
-				Title("Company").
+				Placeholder("Company").
 				Value(&job.Company),
 			huh.NewSelect[string]().
 				Inline(true).
-				Title("Status").
 				Options(
 					huh.NewOption("To Apply", "To Apply"),
 					huh.NewOption("Applied", "Applied"),
@@ -28,11 +31,13 @@ func NewJobForm(job *notion.JobApplication) *huh.Form {
 				).
 				Value(&job.Stage),
 			huh.NewInput().
-				Title("Link").
+				Placeholder("Link").
 				Value(&job.Link),
 			huh.NewInput().
-				Title("MM/DD/YYYY").
+				Placeholder("MM/DD/YYYY").
 				Value(&job.DateApplied),
 		),
-	)
+	).WithTheme(theme)
+
+	return form
 }
