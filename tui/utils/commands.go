@@ -43,3 +43,19 @@ func TrackerAbortCmd() tea.Cmd {
 		return TrackerAbortMsg{}
 	}
 }
+
+type ViewerAbortMsg struct{}
+
+func ViewerAbortCmd() tea.Cmd {
+	return func() tea.Msg {
+		return ViewerAbortMsg{}
+	}
+}
+
+type ImporterAbortMsg struct{}
+
+func ImporterAbortCmd() tea.Cmd {
+	return func() tea.Msg {
+		return ImporterAbortMsg{}
+	}
+}

@@ -51,8 +51,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case utils.TrackerAbortMsg:
 		m.tracker = tracker.NewTracker(m.notionClient)
+		m.menu = menu.NewMenu()
 		m.state = menuView
-	case utils.BackMsg:
+	case utils.ViewerAbortMsg:
+		m.viewer = viewer.NewViewer(m.notionClient)
+		m.menu = menu.NewMenu()
+		m.state = menuView
+	case utils.ImporterAbortMsg:
+		m.importer = importer.NewImporter(m.notionClient)
+		m.menu = menu.NewMenu()
 		m.state = menuView
 	case utils.SelectMsg:
 		m.state = sessionState(msg.Index + 1)

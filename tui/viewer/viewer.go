@@ -43,7 +43,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case key.Matches(msg, utils.Keymap.Quit):
 			return m, tea.Quit
 		case key.Matches(msg, utils.Keymap.Back):
-			cmd = utils.BackCmd()
+			cmd = utils.ViewerAbortCmd()
 		default:
 			m.table, cmd = m.table.Update(msg)
 		}
