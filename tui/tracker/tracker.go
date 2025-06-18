@@ -69,10 +69,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() string {
 	title := lipgloss.NewStyle().
-		Margin(0, 0, 0, 2).
+		Margin(1, 0, 0, 2).
 		Padding(0, 1).
 		Bold(true).
-		Foreground(lipgloss.Color("5")).Render("track new job")
+		Background(lipgloss.Color("4")).
+		Foreground(lipgloss.Color("#FFFFFF")).Render("track new job")
 
 	formView := lipgloss.NewStyle().Padding(0, 4).Render(m.form.View())
 	return lipgloss.JoinVertical(lipgloss.Left, title, "", formView)

@@ -14,34 +14,34 @@ func NewJobForm(job *notion.JobApplication) *huh.Form {
 	form := huh.NewForm(
 		huh.NewGroup(
 			huh.NewInput().
-				Placeholder("Job Title").
+				Placeholder("position").
 				Prompt("").
 				Value(&job.Position).
 				WithWidth(32),
 			huh.NewInput().
-				Placeholder("Company").
+				Placeholder("company").
 				Prompt("").
 				Value(&job.Company).
 				WithWidth(32),
 			huh.NewSelect[string]().
 				Inline(true).
 				Options(
-					huh.NewOption("To Apply", "To Apply"),
-					huh.NewOption("Applied", "Applied"),
-					huh.NewOption("OA", "OA"),
-					huh.NewOption("Technical", "Technical"),
-					huh.NewOption("Behavioral", "Behavioral"),
-					huh.NewOption("Offer", "Offer"),
-					huh.NewOption("Rejected", "Rejected"),
+					huh.NewOption("to apply", "To Apply"),
+					huh.NewOption("applied", "Applied"),
+					huh.NewOption("oa", "OA"),
+					huh.NewOption("technical", "Technical"),
+					huh.NewOption("behavioral", "Behavioral"),
+					huh.NewOption("offer", "Offer"),
+					huh.NewOption("eejected", "Rejected"),
 				).
 				Value(&job.Stage),
 			huh.NewInput().
-				Placeholder("Link").
+				Placeholder("link").
 				Prompt("").
 				Value(&job.Link).
 				WithWidth(256),
 			huh.NewInput().
-				Placeholder("MM/DD/YYYY").
+				Placeholder("mm/dd/yyyy").
 				Prompt("").
 				Value(&job.DateApplied).
 				WithWidth(10),

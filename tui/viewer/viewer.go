@@ -55,10 +55,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() string {
 	title := lipgloss.NewStyle().
-		Margin(0, 0, 0, 2).
+		Margin(1, 0, 0, 2).
 		Padding(0, 1).
 		Bold(true).
-		Foreground(lipgloss.Color("5")).Render("view all jobs")
+		Background(lipgloss.Color("4")).
+		Foreground(lipgloss.Color("#FFFFFF")).Render("view all jobs")
 
 	tableView := lipgloss.NewStyle().Padding(0, 1).Render(m.table.View())
 
