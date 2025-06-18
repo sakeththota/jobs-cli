@@ -8,16 +8,21 @@ import (
 
 func NewJobForm(job *notion.JobApplication) *huh.Form {
 	theme := huh.ThemeBase()
-	theme.Focused.TextInput.Prompt = lipgloss.NewStyle().SetString("➜ ").Foreground(lipgloss.Color("10")).Bold(true)
-	theme.Blurred.TextInput.Prompt = lipgloss.NewStyle().SetString("➜ ").Foreground(lipgloss.Color("8"))
+	theme.Focused.Base = lipgloss.NewStyle()
+	theme.Blurred.Base = lipgloss.NewStyle()
+
 	form := huh.NewForm(
 		huh.NewGroup(
 			huh.NewInput().
 				Placeholder("Job Title").
-				Value(&job.Position),
+				Prompt("").
+				Value(&job.Position).
+				WithWidth(32),
 			huh.NewInput().
 				Placeholder("Company").
-				Value(&job.Company),
+				Prompt("").
+				Value(&job.Company).
+				WithWidth(32),
 			huh.NewSelect[string]().
 				Inline(true).
 				Options(
@@ -32,10 +37,14 @@ func NewJobForm(job *notion.JobApplication) *huh.Form {
 				Value(&job.Stage),
 			huh.NewInput().
 				Placeholder("Link").
-				Value(&job.Link),
+				Prompt("").
+				Value(&job.Link).
+				WithWidth(256),
 			huh.NewInput().
 				Placeholder("MM/DD/YYYY").
-				Value(&job.DateApplied),
+				Prompt("").
+				Value(&job.DateApplied).
+				WithWidth(10),
 		),
 	).WithTheme(theme)
 

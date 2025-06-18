@@ -74,7 +74,6 @@ func (m Model) View() string {
 		Bold(true).
 		Foreground(lipgloss.Color("5")).Render("track new job")
 
-	formView := lipgloss.NewStyle().Padding(0, 1).Render(m.form.View())
-
+	formView := lipgloss.NewStyle().Padding(0, 4).Render(m.form.View())
 	return lipgloss.JoinVertical(lipgloss.Left, title, "", formView)
 }
