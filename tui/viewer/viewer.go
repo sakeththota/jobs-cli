@@ -2,7 +2,6 @@ package viewer
 
 import (
 	"context"
-	"log"
 
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/table"
@@ -21,8 +20,7 @@ type Model struct {
 
 type jobsLoadedMsg []notion.JobApplication
 
-func NewViewer(client *notion.Client) tea.Model {
-	// Create empty table with columns, no rows yet.
+func NewViewer(client *notion.Client) *Model {
 	t := table.New(
 		table.WithColumns([]table.Column{
 			{Title: "Company", Width: 20},
@@ -34,23 +32,28 @@ func NewViewer(client *notion.Client) tea.Model {
 		table.WithFocused(true),
 	)
 
-	return Model{
+	return &Model{
 		notionClient: client,
 		table:        t,
 		loading:      true,
 	}
 }
 
-func (m Model) Init() tea.Cmd {
-	log.Printf("init being called on viewer")
+func (m *Model) Init() tea.Cmd {
 	return func() tea.Msg {
-		log.Print("running init cmd")
 		jobs := m.notionClient.ReadJobs(context.Background(), m.notionClient.DbId())
 		return jobsLoadedMsg(jobs)
 	}
 }
 
-func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (m *Model) Reset() (tea.Model, tea.Cmd) {
+	m.loading = true
+	m.err = nil
+	m.table.SetRows(nil)
+	return m, m.Init()
+}
+
+func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	var cmds []tea.Cmd
 
@@ -60,7 +63,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case key.Matches(msg, utils.Keymap.Quit):
 			return m, tea.Quit
 		case key.Matches(msg, utils.Keymap.Back):
-			return m, utils.ViewerAbortCmd()
+			return m, utils.BackCmd()
 		default:
 			m.table, cmd = m.table.Update(msg)
 			cmds = append(cmds, cmd)
@@ -91,7 +94,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
-func (m Model) View() string {
+func (m *Model) View() string {
 	title := lipgloss.NewStyle().
 		Margin(1, 0, 0, 2).
 		Padding(0, 1).

@@ -25,7 +25,6 @@ type Model struct {
 func NewMenu() tea.Model {
 	choice := NewJob
 	form := NewMenuForm(&choice)
-	form.Init()
 	m := Model{
 		form:   form,
 		choice: &choice,
@@ -34,7 +33,18 @@ func NewMenu() tea.Model {
 }
 
 func (m Model) Init() tea.Cmd {
-	return nil
+	return m.form.Init()
+}
+
+func (m Model) Reset() (tea.Model, tea.Cmd) {
+	choice := NewJob
+	form := NewMenuForm(&choice)
+
+	return Model{
+		form:      form,
+		choice:    &choice,
+		submitted: false,
+	}, form.Init()
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {

@@ -35,6 +35,20 @@ func (m Model) Init() tea.Cmd {
 	return nil
 }
 
+func (m Model) Reset() (tea.Model, tea.Cmd) {
+	var job notion.JobApplication
+	form := NewJobForm(&job)
+
+	updated := Model{
+		form:         form,
+		job:          &job,
+		submitted:    false,
+		notionClient: m.notionClient, // preserve dependencies
+	}
+
+	return updated, form.Init()
+}
+
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	var cmds []tea.Cmd
@@ -45,7 +59,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case key.Matches(msg, utils.Keymap.Quit):
 			return m, tea.Quit
 		case key.Matches(msg, utils.Keymap.Back):
-			return m, utils.TrackerAbortCmd()
+			return m, utils.BackCmd()
 		}
 	}
 
