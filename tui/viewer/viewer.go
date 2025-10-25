@@ -2,6 +2,7 @@ package viewer
 
 import (
 	"context"
+	"log"
 
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/table"
@@ -75,6 +76,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		rows := make([]table.Row, 0, len(jobs))
 		for _, j := range jobs {
+			log.Printf(j.Stage)
 			rows = append(rows, table.Row{
 				j.Company,
 				j.Position,

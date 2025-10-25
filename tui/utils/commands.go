@@ -29,6 +29,7 @@ type (
 )
 
 func TrackingCmd(success bool) tea.Cmd {
+	return func() tea.Msg { return BackMsg{} }
 	return func() tea.Msg {
 		if success {
 			return JobTrackingSuccessMsg{}

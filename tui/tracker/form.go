@@ -32,7 +32,7 @@ func NewJobForm(job *notion.JobApplication) *huh.Form {
 					huh.NewOption("technical", "Technical"),
 					huh.NewOption("behavioral", "Behavioral"),
 					huh.NewOption("offer", "Offer"),
-					huh.NewOption("eejected", "Rejected"),
+					huh.NewOption("rejected", "Rejected"),
 				).
 				Value(&job.Stage),
 			huh.NewInput().
